@@ -1,0 +1,4010 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ЦППС Еженедельный отчет</title>
+    
+    <!-- ===== FAVICON ===== -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚦</text></svg>" />
+    
+    <style>
+        /* ================================================================
+           ПЕРЕМЕННЫЕ ТЕМ
+           ================================================================ */
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-card: #1a1a1a;
+            --bg-input: #121212;
+            --bg-table: #161616;
+            --border: #2a2a2a;
+            --border-light: #333333;
+            --text-primary: #f0f0f0;
+            --text-secondary: #c0c0c0;
+            --text-muted: #888888;
+            --text-muted2: #555555;
+            --accent: #a890f0;
+            --accent-hover: #9a80e0;
+            --gold: #f5e97b;
+            --gold-glow: rgba(245, 233, 123, 0.12);
+            --shadow: rgba(0, 0, 0, 0.8);
+            --badge-blue: #2a2a3a;
+            --badge-blue-text: #a0a0d0;
+            --badge-green: #1a2a1a;
+            --badge-green-text: #70c080;
+            --badge-gold: #2a2a1a;
+            --badge-gold-text: #f5e97b;
+            --delete-hover: #2a1a1a;
+            --delete-hover-text: #ff6b7a;
+            --scrollbar: #333333;
+            --total-bg: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            --total-border: #444444;
+            --link-color: #7cb8f0;
+            --link-hover: #a8d4ff;
+            --toast-bg: #2a2a2a;
+            --toast-border: #444444;
+            --admin-badge: #ff6b7a;
+            --selected-border: var(--accent);
+            --selected-bg: var(--bg-input);
+            --future-week-color: #70c080;
+            --past-week-color: #6a6a8a;
+            --current-week-color: var(--gold);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f0f0f5;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-input: #f0f0f5;
+            --bg-table: #e8e8ee;
+            --border: #d0d0d8;
+            --border-light: #c0c0cc;
+            --text-primary: #1a1a2e;
+            --text-secondary: #2a2a3e;
+            --text-muted: #6a6a7a;
+            --text-muted2: #8a8a9a;
+            --accent: #6a5cd6;
+            --accent-hover: #5a4ec6;
+            --gold: #c4a020;
+            --gold-glow: rgba(196, 160, 32, 0.08);
+            --shadow: rgba(0, 0, 0, 0.08);
+            --badge-blue: #e0e0f5;
+            --badge-blue-text: #4a4ac0;
+            --badge-green: #d0f0d0;
+            --badge-green-text: #2a7a3a;
+            --badge-gold: #f5f0d0;
+            --badge-gold-text: #8a7a20;
+            --delete-hover: #f5e0e0;
+            --delete-hover-text: #cc3344;
+            --scrollbar: #c0c0cc;
+            --total-bg: linear-gradient(135deg, #ffffff, #f0f0f5);
+            --total-border: #d0d0d8;
+            --link-color: #4a8ac0;
+            --link-hover: #6aa8e0;
+            --toast-bg: #ffffff;
+            --toast-border: #d0d0d8;
+            --admin-badge: #cc3344;
+            --selected-border: var(--accent);
+            --selected-bg: #f5f5ff;
+            --future-week-color: #2a7a3a;
+            --past-week-color: #8a8a9a;
+            --current-week-color: #c4a020;
+        }
+
+        /* ================================================================
+           ОБЩИЕ СТИЛИ
+           ================================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--scrollbar);
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        /* ================================================================
+           TOAST-УВЕДОМЛЕНИЯ
+           ================================================================ */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 380px;
+            width: 100%;
+        }
+
+        .toast {
+            background: var(--toast-bg);
+            border: 1px solid var(--toast-border);
+            border-radius: 16px;
+            padding: 14px 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            transform: translateX(120%) scale(0.8);
+            opacity: 0;
+            animation: toastIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .toast.out {
+            animation: toastOut 0.5s ease-in forwards;
+        }
+
+        .toast .toast-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .toast .toast-content {
+            flex: 1;
+        }
+        .toast .toast-content .toast-title {
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .toast .toast-content .toast-text {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+        .toast .toast-close {
+            background: none;
+            border: none;
+            color: var(--text-muted2);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .toast .toast-close:hover {
+            background: var(--delete-hover);
+            color: var(--delete-hover-text);
+        }
+
+        .toast.success .toast-icon {
+            color: #70c080;
+        }
+        .toast.error .toast-icon {
+            color: #ff6b7a;
+        }
+        .toast.warning .toast-icon {
+            color: #f5e97b;
+        }
+        .toast.info .toast-icon {
+            color: var(--accent);
+        }
+
+        @keyframes toastIn {
+            0% {
+                transform: translateX(120%) scale(0.8);
+                opacity: 0;
+            }
+            100% {
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes toastOut {
+            0% {
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(120%) scale(0.8);
+                opacity: 0;
+            }
+        }
+
+        /* ================================================================
+           ЗАГРУЗКА (SPLASH)
+           ================================================================ */
+        .splash-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .splash-screen.hide {
+            opacity: 0;
+            transform: scale(1.05);
+            pointer-events: none;
+        }
+
+        .splash-screen .icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+        .splash-screen h1 {
+            color: var(--text-primary);
+            font-size: 34px;
+            font-weight: 700;
+            animation: fadeUp 1s ease forwards;
+        }
+        .splash-screen h1 span {
+            color: var(--accent);
+        }
+        .splash-screen .sub {
+            color: var(--text-muted);
+            font-size: 16px;
+            margin-top: 6px;
+            margin-bottom: 30px;
+            animation: fadeUp 1s ease 0.2s forwards;
+            opacity: 0;
+        }
+
+        .splash-screen .loader-track {
+            width: 280px;
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .splash-screen .loader-track .bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--gold), var(--accent));
+            background-size: 200% 100%;
+            border-radius: 6px;
+            animation: loadBar 4.5s ease-in-out forwards, shimmer 1.5s ease-in-out infinite;
+        }
+
+        .splash-screen .loader-text {
+            color: var(--text-muted2);
+            font-size: 13px;
+            margin-top: 14px;
+            letter-spacing: 3px;
+            font-weight: 600;
+        }
+
+        .splash-screen .loader-percent {
+            color: var(--accent);
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        @keyframes loadBar {
+            0% {
+                width: 0%;
+            }
+            20% {
+                width: 18%;
+            }
+            40% {
+                width: 35%;
+            }
+            60% {
+                width: 55%;
+            }
+            80% {
+                width: 78%;
+            }
+            95% {
+                width: 94%;
+            }
+            100% {
+                width: 100%;
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 0% 0%;
+            }
+            100% {
+                background-position: 200% 0%;
+            }
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.08);
+            }
+        }
+
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes countUp {
+            0% {
+                transform: scale(0.5) rotate(-5deg);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.2) rotate(2deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideDown {
+            0% {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            20% {
+                transform: translateX(-8px);
+            }
+            40% {
+                transform: translateX(8px);
+            }
+            60% {
+                transform: translateX(-4px);
+            }
+            80% {
+                transform: translateX(4px);
+            }
+        }
+
+        /* ================================================================
+           АВТОРИЗАЦИЯ (ВХОД ПО ПАСПОРТУ ###-###)
+           ================================================================ */
+        .auth-container {
+            background: var(--bg-secondary);
+            padding: 40px 35px;
+            border-radius: 28px;
+            border: 1px solid var(--border);
+            max-width: 480px;
+            width: 100%;
+            margin: 40px auto;
+            box-shadow: 0 20px 60px var(--shadow);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 0.8s ease forwards;
+            animation-delay: 0.3s;
+            display: none;
+        }
+
+        .auth-container.show {
+            display: block;
+        }
+
+        .auth-container .logo .icon {
+            font-size: 52px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        .auth-container .logo h1 {
+            color: var(--text-primary);
+            font-size: 28px;
+            margin-top: 4px;
+        }
+        .auth-container .logo h1 span {
+            color: var(--accent);
+        }
+        .auth-container .logo .sub {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .auth-container .form-group {
+            margin-top: 16px;
+            text-align: left;
+            animation: slideDown 0.5s ease forwards;
+        }
+        .auth-container .form-group label {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .auth-container .form-group label .required {
+            color: #ff6b7a;
+            margin-left: 2px;
+        }
+        .auth-container .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .auth-container .form-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(168, 144, 240, 0.12);
+            transform: scale(1.01);
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin: 18px 0 6px 0;
+        }
+        .auth-tabs button {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .auth-tabs button.active {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: rgba(168, 144, 240, 0.06);
+        }
+        .auth-tabs button:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .btn-auth {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 700;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-auth:hover {
+            background: var(--accent-hover);
+            transform: scale(1.02);
+            box-shadow: 0 8px 30px rgba(168, 144, 240, 0.2);
+        }
+        .btn-auth:active {
+            transform: scale(0.96);
+        }
+
+        .btn-auth::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: translateX(-100%);
+            animation: shimmerBtn 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmerBtn {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .auth-error {
+            color: #ff6b7a;
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+            animation: shake 0.5s ease forwards;
+        }
+
+        .auth-success {
+            color: #70c080;
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+            animation: scaleIn 0.5s ease forwards;
+        }
+
+        .auth-hint {
+            color: var(--text-muted2);
+            font-size: 12px;
+            margin-top: 18px;
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+        }
+
+        /* ================================================================
+           ВЫБОР НЕДЕЛИ
+           ================================================================ */
+        .week-selector {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            padding: 12px 20px;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            animation: slideDown 0.5s ease 0.1s forwards;
+            transition: all 0.4s ease;
+        }
+
+        .week-selector:hover {
+            border-color: var(--border-light);
+        }
+
+        .week-selector label {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .week-selector select {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            min-width: 180px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .week-selector select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(168, 144, 240, 0.1);
+        }
+
+        .week-selector select option.week-past {
+            color: var(--past-week-color);
+        }
+        .week-selector select option.week-current {
+            color: var(--current-week-color);
+            font-weight: 700;
+        }
+        .week-selector select option.week-future {
+            color: var(--future-week-color);
+        }
+
+        .week-selector .week-badge {
+            color: var(--gold);
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--bg-input);
+            padding: 2px 14px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .week-selector .btn-new-week {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .week-selector .btn-new-week:hover {
+            background: var(--accent-hover);
+            transform: scale(1.02);
+        }
+
+        .week-selector .btn-delete-week {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            display: none;
+        }
+
+        .week-selector .btn-delete-week:hover {
+            border-color: #ff6b7a;
+            color: #ff6b7a;
+            background: var(--delete-hover);
+        }
+
+        .week-selector .btn-delete-week.show {
+            display: inline-block;
+        }
+
+        .week-selector .delete-hint {
+            color: var(--text-muted2);
+            font-size: 11px;
+            font-style: italic;
+            display: none;
+        }
+
+        .week-selector .delete-hint.show {
+            display: inline;
+        }
+
+        /* ================================================================
+           АДМИН-ПАНЕЛЬ
+           ================================================================ */
+        .admin-panel {
+            display: none;
+            background: var(--bg-secondary);
+            border: 2px solid var(--admin-badge);
+            border-radius: 20px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            animation: slideDown 0.5s ease forwards;
+        }
+
+        .admin-panel.show {
+            display: block;
+        }
+
+        .admin-panel .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .admin-panel .admin-header h3 {
+            color: var(--admin-badge);
+            font-size: 18px;
+        }
+
+        .admin-panel .admin-header .admin-badge-text {
+            background: var(--admin-badge);
+            color: #fff;
+            padding: 2px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .admin-panel .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .admin-panel .admin-grid .admin-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .admin-panel .admin-grid .admin-card:hover {
+            border-color: var(--accent);
+        }
+
+        .admin-panel .admin-grid .admin-card .admin-user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+        }
+
+        .admin-panel .admin-grid .admin-card .admin-user-info .admin-name {
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .admin-panel .admin-grid .admin-card .admin-user-info .admin-detail {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .admin-panel .admin-grid .admin-card .admin-actions {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .admin-panel .admin-grid .admin-card .admin-actions button {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .admin-panel .admin-grid .admin-card .admin-actions button:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .admin-panel .admin-grid .admin-card .admin-actions .btn-danger:hover {
+            border-color: #ff6b7a;
+            color: #ff6b7a;
+        }
+
+        .admin-panel .admin-grid .admin-card .admin-actions .btn-edit:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .admin-panel .admin-grid .admin-card .admin-actions .btn-avatar:hover {
+            border-color: var(--link-color);
+            color: var(--link-color);
+        }
+
+        .admin-toggle-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 6px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
+        }
+
+        .admin-toggle-btn:hover {
+            border-color: var(--admin-badge);
+            color: var(--admin-badge);
+        }
+
+        .admin-toggle-btn.active {
+            border-color: var(--admin-badge);
+            color: var(--admin-badge);
+            background: rgba(255, 107, 122, 0.08);
+        }
+
+        /* ================================================================
+           ОСНОВНОЙ ИНТЕРФЕЙС
+           ================================================================ */
+        .main-container {
+            display: none;
+            opacity: 0;
+            animation: fadeUp 0.6s ease forwards;
+        }
+
+        .main-container.show {
+            display: block;
+        }
+
+        /* ШАПКА */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 14px 22px;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            animation: slideDown 0.5s ease forwards;
+            transition: all 0.4s ease;
+        }
+
+        .main-header:hover {
+            border-color: var(--border-light);
+        }
+
+        .main-header .left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .main-header .left .avatar-wrap {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .main-header .left .avatar-wrap:hover {
+            transform: scale(1.05);
+        }
+
+        .main-header .left .avatar-wrap .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bg-input);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 2px solid var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .main-header .left .avatar-wrap .avatar:hover {
+            border-color: var(--gold);
+        }
+
+        .main-header .left .avatar-wrap .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .main-header .left .avatar-wrap .avatar-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #fff;
+            opacity: 0;
+            transition: all 0.3s ease;
+            border-radius: 50%;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .main-header .left .avatar-wrap:hover .avatar-overlay {
+            opacity: 1;
+        }
+
+        .main-header .left .user-info h2 {
+            color: var(--text-primary);
+            font-size: 18px;
+            transition: color 0.3s;
+        }
+        .main-header .left .user-info .passport-id {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+        .main-header .left .user-info .passport-id span {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .main-header .left .user-info .position {
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+        .main-header .left .user-info .admin-flag {
+            color: var(--admin-badge);
+            font-size: 12px;
+            font-weight: 700;
+            display: none;
+        }
+        .main-header .left .user-info .admin-flag.show {
+            display: inline;
+        }
+
+        .main-header .right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* ===== ИТОГОВЫЙ БАЛЛ (БЕЗ СВЕЧЕНИЯ) ===== */
+        .total-box-header {
+            background: var(--total-bg);
+            padding: 6px 24px 8px 24px;
+            border-radius: 16px;
+            border: 2px solid var(--total-border);
+            text-align: center;
+            min-width: 110px;
+            transition: all 0.4s ease;
+            cursor: default;
+        }
+
+        .total-box-header:hover {
+            transform: scale(1.02);
+        }
+
+        .total-box-header .label {
+            color: var(--text-muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+        }
+
+        .total-box-header .sum {
+            color: var(--gold);
+            font-size: 30px;
+            font-weight: 900;
+            display: inline-block;
+            animation: countUp 0.5s ease-out;
+            letter-spacing: 1px;
+            transition: transform 0.3s ease;
+        }
+
+        .total-box-header .sum:hover {
+            transform: scale(1.05);
+        }
+
+        .total-box-header .sum .currency {
+            font-size: 16px;
+            opacity: 0.6;
+            margin-left: 2px;
+        }
+
+        /* ===== КНОПКИ ===== */
+        .btn-theme {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-theme:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .btn-logout {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-logout:hover {
+            border-color: #ff6b7a;
+            color: #ff6b7a;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 4px 20px rgba(255, 107, 122, 0.1);
+        }
+
+        /* ФИЛЬТР ПОЛЬЗОВАТЕЛЕЙ */
+        .user-filter {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            padding: 12px 20px;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            align-items: center;
+            animation: slideDown 0.5s ease 0.1s forwards;
+            transition: all 0.4s ease;
+        }
+
+        .user-filter:hover {
+            border-color: var(--border-light);
+        }
+
+        .user-filter label {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .user-filter select {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            min-width: 180px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .user-filter select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(168, 144, 240, 0.1);
+        }
+
+        .user-filter .owner-badge {
+            color: var(--gold);
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--bg-input);
+            padding: 2px 14px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            display: none;
+            animation: scaleIn 0.4s ease forwards;
+        }
+
+        .user-filter .owner-badge.show {
+            display: inline;
+        }
+
+        .user-filter .view-mode {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--bg-input);
+            padding: 2px 14px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            animation: scaleIn 0.4s ease forwards;
+        }
+
+        /* ===== МЕНЮ-КАРТОЧКИ (БЕЗ ЖЁЛТОГО ВЫДЕЛЕНИЯ) ===== */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .menu-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            padding: 14px 14px 12px;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            user-select: none;
+            animation: scaleIn 0.4s ease forwards;
+            opacity: 0;
+        }
+
+        .menu-card:nth-child(1) {
+            animation-delay: 0.02s;
+        }
+        .menu-card:nth-child(2) {
+            animation-delay: 0.04s;
+        }
+        .menu-card:nth-child(3) {
+            animation-delay: 0.06s;
+        }
+        .menu-card:nth-child(4) {
+            animation-delay: 0.08s;
+        }
+        .menu-card:nth-child(5) {
+            animation-delay: 0.10s;
+        }
+        .menu-card:nth-child(6) {
+            animation-delay: 0.12s;
+        }
+        .menu-card:nth-child(7) {
+            animation-delay: 0.14s;
+        }
+        .menu-card:nth-child(8) {
+            animation-delay: 0.16s;
+        }
+        .menu-card:nth-child(9) {
+            animation-delay: 0.18s;
+        }
+        .menu-card:nth-child(10) {
+            animation-delay: 0.20s;
+        }
+        .menu-card:nth-child(11) {
+            animation-delay: 0.22s;
+        }
+        .menu-card:nth-child(12) {
+            animation-delay: 0.24s;
+        }
+        .menu-card:nth-child(13) {
+            animation-delay: 0.26s;
+        }
+        .menu-card:nth-child(14) {
+            animation-delay: 0.28s;
+        }
+        .menu-card:nth-child(15) {
+            animation-delay: 0.30s;
+        }
+        .menu-card:nth-child(16) {
+            animation-delay: 0.32s;
+        }
+        .menu-card:nth-child(17) {
+            animation-delay: 0.34s;
+        }
+        .menu-card:nth-child(18) {
+            animation-delay: 0.36s;
+        }
+        .menu-card:nth-child(19) {
+            animation-delay: 0.38s;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            border-color: var(--accent);
+            box-shadow: 0 8px 30px rgba(168, 144, 240, 0.08);
+        }
+
+        .menu-card:active {
+            transform: scale(0.95);
+        }
+
+        .menu-card .card-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+            display: block;
+            transition: none;
+        }
+
+        .menu-card:hover .card-icon {
+            transform: none;
+        }
+
+        .menu-card .card-name {
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 4px;
+            transition: color 0.3s;
+        }
+
+        .menu-card:hover .card-name {
+            color: var(--text-primary);
+        }
+
+        .menu-card .card-points {
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+            background: var(--bg-input);
+            padding: 1px 12px;
+            border-radius: 30px;
+            border: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+        }
+
+        .menu-card:hover .card-points {
+            border-color: var(--accent);
+        }
+
+        .menu-card .card-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 14px;
+            opacity: 0.25;
+            transition: opacity 0.3s;
+        }
+
+        .menu-card:hover .card-badge {
+            opacity: 0.5;
+        }
+
+        /* ===== ВЫБРАННАЯ КАРТОЧКА (БЕЗ ЖЁЛТОГО) ===== */
+        .menu-card.selected {
+            border-color: var(--selected-border);
+            background: var(--selected-bg);
+            box-shadow: 0 0 20px rgba(168, 144, 240, 0.06);
+            transform: scale(1.02);
+        }
+
+        .menu-card.selected .card-points {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .menu-card .card-check {
+            display: none;
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            color: var(--accent);
+            font-size: 16px;
+            animation: scaleIn 0.4s ease forwards;
+        }
+
+        .menu-card.selected .card-check {
+            display: block;
+        }
+        .menu-card.selected .card-badge {
+            display: none;
+        }
+
+        .menu-card.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* ВЫБРАННОЕ ДЕЙСТВИЕ (БЕЗ ЖЁЛТОГО) */
+        .selected-action-display {
+            color: var(--text-muted);
+            font-size: 13px;
+            padding: 8px 0 12px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+            animation: slideDown 0.4s ease forwards;
+            transition: all 0.3s ease;
+        }
+        .selected-action-display strong {
+            color: var(--accent);
+            transition: color 0.3s;
+        }
+        .selected-action-display .action-points {
+            color: var(--accent);
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+
+        /* ===== ФОРМА ДОБАВЛЕНИЯ ===== */
+        .add-form {
+            background: var(--bg-secondary);
+            padding: 18px 22px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            animation: slideDown 0.5s ease 0.15s forwards;
+            transition: all 0.4s ease;
+        }
+
+        .add-form:hover {
+            border-color: var(--border-light);
+        }
+
+        .add-form.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .add-form .form-group {
+            flex: 1 1 170px;
+            min-width: 120px;
+        }
+
+        .add-form .form-group label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            transition: color 0.3s;
+        }
+
+        .add-form .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .add-form .form-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(168, 144, 240, 0.08);
+            transform: scale(1.01);
+        }
+
+        .btn-add {
+            padding: 10px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            height: 44px;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-add:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: scale(1.03);
+            box-shadow: 0 8px 30px rgba(168, 144, 240, 0.2);
+        }
+        .btn-add:active {
+            transform: scale(0.95);
+        }
+        .btn-add:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-add::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: translateX(-100%);
+            animation: shimmerBtn 3s ease-in-out infinite;
+        }
+
+        /* ===== ТАБЛИЦА ===== */
+        .table-wrapper {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            overflow-x: auto;
+            animation: slideDown 0.5s ease 0.2s forwards;
+            transition: all 0.4s ease;
+        }
+
+        .table-wrapper:hover {
+            border-color: var(--border-light);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 550px;
+        }
+
+        thead {
+            background: var(--bg-table);
+        }
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 11px 16px;
+            text-align: left;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+            transition: color 0.3s;
+        }
+        th:last-child {
+            text-align: center;
+        }
+
+        td {
+            padding: 10px 16px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            transition: all 0.3s ease;
+        }
+        td:last-child {
+            text-align: center;
+        }
+
+        tr:hover td {
+            background: var(--bg-input);
+        }
+
+        /* ===== КЛИКАБЕЛЬНЫЕ ССЫЛКИ ===== */
+        td .link-preview {
+            color: var(--link-color);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 8px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-light);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-decoration: none;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+        }
+
+        td .link-preview:hover {
+            color: var(--link-hover);
+            border-color: var(--accent);
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 4px 20px rgba(124, 184, 240, 0.15);
+            background: var(--bg-secondary);
+        }
+
+        td .link-preview:active {
+            transform: scale(0.95);
+        }
+
+        td .link-preview .link-icon {
+            margin-right: 6px;
+            font-size: 12px;
+        }
+
+        td .link-preview .link-text {
+            display: inline-block;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .badge-blue {
+            background: var(--badge-blue);
+            color: var(--badge-blue-text);
+        }
+        .badge-green {
+            background: var(--badge-green);
+            color: var(--badge-green-text);
+        }
+        .badge-gold {
+            background: var(--badge-gold);
+            color: var(--badge-gold-text);
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: var(--text-muted2);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .btn-delete:hover {
+            color: var(--delete-hover-text);
+            background: var(--delete-hover);
+            transform: scale(1.15);
+        }
+        .btn-delete.hidden {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .empty-row td {
+            text-align: center;
+            color: var(--text-muted2);
+            padding: 40px 16px;
+            font-style: italic;
+        }
+
+        /* ===== ФУТЕР ===== */
+        .footer-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+            animation: slideDown 0.5s ease 0.25s forwards;
+        }
+
+        .btn-clear {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-clear:hover {
+            border-color: #ff6b7a;
+            color: #ff6b7a;
+            background: var(--delete-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(255, 107, 122, 0.1);
+        }
+        .btn-clear.hidden {
+            display: none;
+        }
+
+        .btn-export {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-export:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--bg-input);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(168, 144, 240, 0.1);
+        }
+
+        /* ===== МОДАЛКИ ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            backdrop-filter: blur(6px);
+            animation: fadeUp 0.4s ease forwards;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            padding: 28px 30px;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            max-width: 440px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            transition: all 0.4s ease;
+        }
+
+        .modal-content h3 {
+            color: var(--text-primary);
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .modal-content .avatar-preview {
+            text-align: center;
+            margin: 10px 0;
+        }
+        .modal-content .avatar-preview .preview-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent);
+            transition: all 0.3s ease;
+            max-width: 100%;
+        }
+        .modal-content .avatar-preview .preview-img:hover {
+            transform: scale(1.05);
+            border-color: var(--gold);
+        }
+
+        .modal-content .avatar-upload {
+            margin: 12px 0;
+        }
+        .modal-content .avatar-upload label {
+            color: var(--text-muted);
+            font-size: 12px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .modal-content .avatar-upload input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+        .modal-content .avatar-upload input[type="file"]:hover {
+            border-color: var(--accent);
+        }
+        .modal-content .avatar-upload input[type="file"]::-webkit-file-upload-button {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .modal-content .avatar-upload input[type="file"]::-webkit-file-upload-button:hover {
+            background: var(--accent-hover);
+            transform: scale(1.02);
+        }
+
+        .modal-content .modal-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .modal-content .modal-btns button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .modal-content .modal-btns .btn-save-avatar {
+            background: var(--accent);
+            color: #fff;
+        }
+        .modal-content .modal-btns .btn-save-avatar:hover {
+            background: var(--accent-hover);
+            transform: scale(1.02);
+            box-shadow: 0 4px 20px rgba(168, 144, 240, 0.2);
+        }
+        .modal-content .modal-btns .btn-close-modal {
+            background: var(--bg-input);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+        .modal-content .modal-btns .btn-close-modal:hover {
+            border-color: #ff6b7a;
+            color: #ff6b7a;
+            transform: scale(1.02);
+        }
+
+        /* ===== МОДАЛКА ДАННЫХ ===== */
+        .position-modal .modal-content {
+            max-width: 400px;
+        }
+
+        .position-modal .form-group {
+            margin: 12px 0;
+        }
+        .position-modal .form-group label {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .position-modal .form-group label .required {
+            color: #ff6b7a;
+        }
+        .position-modal .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .position-modal .form-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(168, 144, 240, 0.1);
+            transform: scale(1.01);
+        }
+
+        .position-modal .modal-btns .btn-save-avatar {
+            background: var(--accent);
+            color: #fff;
+        }
+        .position-modal .modal-btns .btn-save-avatar:hover {
+            background: var(--accent-hover);
+            transform: scale(1.02);
+        }
+
+        /* ===== МОДАЛКА РЕДАКТИРОВАНИЯ ПОЛЬЗОВАТЕЛЯ (АДМИН) ===== */
+        .edit-user-modal .modal-content {
+            max-width: 400px;
+        }
+
+        .edit-user-modal .form-group {
+            margin: 12px 0;
+        }
+        .edit-user-modal .form-group label {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .edit-user-modal .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .edit-user-modal .form-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(168, 144, 240, 0.1);
+            transform: scale(1.01);
+        }
+
+        .edit-user-modal .modal-btns .btn-save-avatar {
+            background: var(--accent);
+            color: #fff;
+        }
+        .edit-user-modal .modal-btns .btn-save-avatar:hover {
+            background: var(--accent-hover);
+            transform: scale(1.02);
+        }
+
+        /* ===== МОДАЛКА СМЕНЫ АВАТАРКИ ДЛЯ АДМИНА ===== */
+        .admin-avatar-modal .modal-content {
+            max-width: 400px;
+        }
+
+        .admin-avatar-modal .avatar-preview {
+            text-align: center;
+            margin: 10px 0;
+        }
+        .admin-avatar-modal .avatar-preview .preview-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent);
+            transition: all 0.3s ease;
+            max-width: 100%;
+        }
+
+        .admin-avatar-modal .avatar-upload {
+            margin: 12px 0;
+        }
+        .admin-avatar-modal .avatar-upload label {
+            color: var(--text-muted);
+            font-size: 12px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .admin-avatar-modal .avatar-upload input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+        .admin-avatar-modal .avatar-upload input[type="file"]:hover {
+            border-color: var(--accent);
+        }
+        .admin-avatar-modal .avatar-upload input[type="file"]::-webkit-file-upload-button {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .admin-avatar-modal .avatar-upload input[type="file"]::-webkit-file-upload-button:hover {
+            background: var(--accent-hover);
+            transform: scale(1.02);
+        }
+
+        .admin-avatar-modal .modal-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .admin-avatar-modal .modal-btns button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .admin-avatar-modal .modal-btns .btn-save-avatar {
+            background: var(--accent);
+            color: #fff;
+        }
+        .admin-avatar-modal .modal-btns .btn-save-avatar:hover {
+            background: var(--accent-hover);
+            transform: scale(1.02);
+            box-shadow: 0 4px 20px rgba(168, 144, 240, 0.2);
+        }
+        .admin-avatar-modal .modal-btns .btn-delete-avatar {
+            background: #ff6b7a;
+            color: #fff;
+        }
+        .admin-avatar-modal .modal-btns .btn-delete-avatar:hover {
+            background: #e05566;
+            transform: scale(1.02);
+        }
+        .admin-avatar-modal .modal-btns .btn-close-modal {
+            background: var(--bg-input);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+        .admin-avatar-modal .modal-btns .btn-close-modal:hover {
+            border-color: #ff6b7a;
+            color: #ff6b7a;
+            transform: scale(1.02);
+        }
+
+        /* ================================================================
+           АДАПТИВ
+           ================================================================ */
+        @media (max-width: 700px) {
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 8px;
+            }
+            .add-form {
+                flex-direction: column;
+            }
+            .add-form .form-group {
+                flex: 1 1 100%;
+                min-width: 0;
+            }
+            .btn-add {
+                width: 100%;
+            }
+            .main-header {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            .main-header .left {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            .main-header .right {
+                justify-content: center;
+            }
+            .splash-screen .loader-track {
+                width: 200px;
+            }
+            .splash-screen h1 {
+                font-size: 26px;
+            }
+            .auth-container {
+                padding: 28px 20px;
+                margin: 20px auto;
+            }
+            .week-selector {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .user-filter {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .toast-container {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                max-width: 100%;
+            }
+            .admin-panel .admin-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+            .menu-card .card-name {
+                font-size: 12px;
+            }
+            .menu-card .card-points {
+                font-size: 10px;
+                padding: 1px 8px;
+            }
+            td .link-preview {
+                font-size: 12px;
+                padding: 3px 10px;
+            }
+            .auth-container {
+                padding: 20px 14px;
+            }
+            .admin-panel .admin-grid .admin-card {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .admin-panel .admin-grid .admin-card .admin-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="container">
+
+        <!-- ================================================================
+        ЗАГРУЗКА (SPLASH)
+        ================================================================ -->
+        <div class="splash-screen" id="splashScreen">
+            <div class="icon">🚦</div>
+            <h1>ЦППС <span>Отчет</span></h1>
+            <div class="sub">Еженедельная балловая система</div>
+            <div class="loader-track">
+                <div class="bar" id="loadBar"></div>
+            </div>
+            <div class="loader-text">ЗАГРУЗКА СИСТЕМЫ</div>
+            <div class="loader-percent" id="loadPercent">0%</div>
+        </div>
+
+        <!-- ================================================================
+        АВТОРИЗАЦИЯ
+        ================================================================ -->
+        <div class="auth-container" id="authContainer">
+            <div class="logo">
+                <div class="icon">🎮</div>
+                <h1>🚦 <span>ЦППС</span></h1>
+                <div class="sub">Еженедельный отчет · Балловая система</div>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="active" id="loginTab">🔓 Вход</button>
+                <button id="registerTab">📝 Регистрация</button>
+            </div>
+
+            <!-- ВХОД ПО ПАСПОРТУ (###-###) -->
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>🆔 Номер паспорта <span style="color:var(--text-muted2);font-size:11px;">(формат ###-###)</span></label>
+                    <input type="text" id="loginPassportInput" placeholder="123-456" maxlength="7" />
+                </div>
+                <div class="form-group">
+                    <label>🔑 Пароль</label>
+                    <input type="password" id="loginPasswordInput" placeholder="Введите пароль" />
+                </div>
+                <button class="btn-auth" id="loginBtn">🔓 Войти</button>
+            </div>
+
+            <!-- РЕГИСТРАЦИЯ -->
+            <div id="registerForm" style="display:none;">
+                <div class="form-group">
+                    <label>👤 Имя Фамилия <span class="required">*</span></label>
+                    <input type="text" id="regNameInput" placeholder="Иван Иванов" />
+                </div>
+                <div class="form-group">
+                    <label>🆔 Номер паспорта <span class="required">*</span> <span style="color:var(--text-muted2);font-size:11px;">(формат ###-###)</span></label>
+                    <input type="text" id="regPassportInput" placeholder="123-456" maxlength="7" />
+                </div>
+                <div class="form-group">
+                    <label>🔑 Пароль <span class="required">*</span></label>
+                    <input type="password" id="regPasswordInput" placeholder="Придумай пароль" />
+                </div>
+                <div class="form-group">
+                    <label>🔑 Повтори пароль <span class="required">*</span></label>
+                    <input type="password" id="regPasswordConfirmInput" placeholder="Повтори пароль" />
+                </div>
+                <button class="btn-auth" id="registerBtn">📝 Зарегистрироваться</button>
+            </div>
+
+            <div class="auth-error" id="authError">❌ Ошибка</div>
+            <div class="auth-success" id="authSuccess">✅ Успешно!</div>
+
+            <div class="auth-hint">
+                💡 Тестовый аккаунт: паспорт <code>123-456</code> / пароль <code>1234</code>
+            </div>
+        </div>
+
+        <!-- ================================================================
+        ОСНОВНОЙ ИНТЕРФЕЙС
+        ================================================================ -->
+        <div class="main-container" id="mainContainer">
+
+            <!-- ШАПКА -->
+            <div class="main-header">
+                <div class="left">
+                    <div class="avatar-wrap" id="avatarWrap">
+                        <div class="avatar" id="avatarDisplay">
+                            <img id="avatarImg" src="https://avatars.mds.yandex.net/i?id=d15650fab6bea457e319869713580572551e11b6-5310919-images-thumbs&n=13" alt="avatar" />
+                        </div>
+                        <div class="avatar-overlay">✎</div>
+                    </div>
+                    <div class="user-info">
+                        <h2 id="userNameDisplay">Сотрудник</h2>
+                        <div class="passport-id">🆔 Паспорт: <span id="userPassportDisplay">—</span></div>
+                        <div class="position" id="userPositionDisplay">📌 Должность не указана</div>
+                        <div class="admin-flag" id="adminFlag">👑 АДМИН</div>
+                    </div>
+                </div>
+                <div class="right">
+                    <div class="total-box-header">
+                        <div class="label">🏆 Итоговый балл</div>
+                        <div class="sum" id="totalSumMain">0</div>
+                    </div>
+                    <button class="btn-theme" id="themeBtn" title="Сменить тему">🌓</button>
+                    <button class="btn-logout" id="logoutBtn">🚪 Выход</button>
+                </div>
+            </div>
+
+            <!-- АДМИН-ПАНЕЛЬ -->
+            <button class="admin-toggle-btn" id="adminToggleBtn">🔑 Админ-панель</button>
+
+            <div class="admin-panel" id="adminPanel">
+                <div class="admin-header">
+                    <h3>🔒 Админ-панель</h3>
+                    <span class="admin-badge-text">ТОЛЬКО ДЛЯ АДМИНА</span>
+                </div>
+                <div class="admin-grid" id="adminGrid">
+                    <div style="color:var(--text-muted);text-align:center;padding:20px;grid-column:1/-1;">
+                        Загрузка пользователей...
+                    </div>
+                </div>
+            </div>
+
+            <!-- ВЫБОР НЕДЕЛИ -->
+            <div class="week-selector" id="weekSelector">
+                <label>📅 Неделя:</label>
+                <select id="weekSelect"></select>
+                <span class="week-badge" id="weekBadge">Текущая неделя</span>
+                <button class="btn-delete-week" id="deleteWeekBtn" title="Удалить эту неделю (только если она ещё не началась)">🗑 Удалить</button>
+                <span class="delete-hint" id="deleteHint">(можно удалить только будущие недели)</span>
+                <button class="btn-new-week" id="newWeekBtn">➕ Новая неделя</button>
+            </div>
+
+            <!-- ФИЛЬТР ПОЛЬЗОВАТЕЛЕЙ -->
+            <div class="user-filter" id="userFilter">
+                <label>👥 Показать таблицу:</label>
+                <select id="userFilterSelect"></select>
+                <span class="owner-badge" id="ownerBadge">👑 Ваш аккаунт</span>
+                <span class="view-mode" id="viewModeBadge" style="display:none;">👁️ Просмотр</span>
+            </div>
+
+            <!-- МЕНЮ-КАРТОЧКИ -->
+            <div class="menu-grid" id="menuGrid"></div>
+
+            <div class="selected-action-display" id="selectedDisplay">
+                Выбрано: <strong id="selectedName">—</strong> ·
+                <span class="action-points" id="selectedPoints">0</span> баллов за действие
+            </div>
+
+            <!-- ФОРМА ДОБАВЛЕНИЯ -->
+            <div class="add-form" id="addForm">
+                <div class="form-group">
+                    <label>🔗 Ссылка (ID сообщения)</label>
+                    <input type="text" id="linkInput" placeholder="65391407660531785/1473671282" />
+                </div>
+                <div class="form-group">
+                    <label>🔢 Количество</label>
+                    <input type="number" id="countInput" value="1" min="1" step="1" />
+                </div>
+                <button class="btn-add" id="addBtn">➕ Добавить</button>
+            </div>
+
+            <!-- ТАБЛИЦА -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Действие</th>
+                            <th>Ссылка</th>
+                            <th>Балл</th>
+                            <th>Итоговый балл</th>
+                            <th style="width:50px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr class="empty-row">
+                            <td colspan="5">Нет записей. Добавь первую!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ФУТЕР -->
+            <div class="footer-actions">
+                <button class="btn-export" id="exportBtn">📥 Экспорт в CSV</button>
+                <button class="btn-clear" id="clearBtn">🗑 Очистить всё</button>
+            </div>
+        </div>
+
+        <!-- ================================================================
+        МОДАЛКИ
+        ================================================================ -->
+        <!-- Модалка аватарки (пользователь) -->
+        <div class="modal" id="avatarModal">
+            <div class="modal-content">
+                <h3>📁 Загрузи аватарку</h3>
+                <div class="avatar-preview">
+                    <img id="previewAvatarImg" src="https://avatars.mds.yandex.net/i?id=d15650fab6bea457e319869713580572551e11b6-5310919-images-thumbs&n=13" alt="preview" class="preview-img" />
+                </div>
+                <div class="avatar-upload">
+                    <label>Выбери картинку (GIF, PNG, JPG)</label>
+                    <input type="file" id="avatarFileInput" accept="image/*" />
+                </div>
+                <div class="modal-btns">
+                    <button class="btn-save-avatar" id="saveAvatarBtn">💾 Сохранить</button>
+                    <button class="btn-close-modal" id="closeAvatarModal">✕ Закрыть</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Модалка данных (пользователь) -->
+        <div class="modal position-modal" id="positionModal">
+            <div class="modal-content">
+                <h3>📌 Укажи свои данные</h3>
+                <p style="color:var(--text-muted);font-size:14px;text-align:center;margin-bottom:12px;">Это будут видеть другие сотрудники</p>
+                <div class="form-group">
+                    <label>👤 Имя Фамилия <span class="required">*</span></label>
+                    <input type="text" id="positionNameInput" placeholder="Иван Иванов" />
+                </div>
+                <div class="form-group">
+                    <label>🆔 Номер паспорта <span class="required">*</span> <span style="color:var(--text-muted2);font-size:11px;">(формат ###-###)</span></label>
+                    <input type="text" id="positionPassportInput" placeholder="123-456" maxlength="7" />
+                </div>
+                <div class="form-group">
+                    <label>📌 Должность <span style="color:var(--text-muted2);font-size:11px;">(только админ может менять)</span></label>
+                    <input type="text" id="positionInput" placeholder="Инспектор ДПС" disabled />
+                </div>
+                <div class="modal-btns">
+                    <button class="btn-save-avatar" id="savePositionBtn">💾 Сохранить</button>
+                    <button class="btn-close-modal" id="closePositionBtn">✕ Закрыть</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Модалка редактирования пользователя (админ) -->
+        <div class="modal edit-user-modal" id="editUserModal">
+            <div class="modal-content">
+                <h3 id="editUserTitle">✏️ Редактирование пользователя</h3>
+                <div class="form-group">
+                    <label>👤 Имя Фамилия</label>
+                    <input type="text" id="editNameInput" />
+                </div>
+                <div class="form-group">
+                    <label>🆔 Номер паспорта</label>
+                    <input type="text" id="editPassportInput" placeholder="123-456" maxlength="7" />
+                </div>
+                <div class="form-group">
+                    <label>🔑 Пароль <span style="color:var(--text-muted2);font-size:11px;">(оставь пустым, чтобы не менять)</span></label>
+                    <input type="text" id="editPasswordInput" placeholder="Оставь пустым" />
+                </div>
+                <div class="form-group">
+                    <label>📌 Должность</label>
+                    <input type="text" id="editPositionInput" placeholder="Инспектор ДПС" />
+                </div>
+                <div class="modal-btns">
+                    <button class="btn-save-avatar" id="saveEditUserBtn">💾 Сохранить</button>
+                    <button class="btn-close-modal" id="closeEditUserModal">✕ Закрыть</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Модалка смены аватарки (админ для другого пользователя) -->
+        <div class="modal admin-avatar-modal" id="adminAvatarModal">
+            <div class="modal-content">
+                <h3 id="adminAvatarTitle">📁 Смена аватарки пользователя</h3>
+                <div class="avatar-preview">
+                    <img id="adminPreviewAvatarImg" src="https://avatars.mds.yandex.net/i?id=d15650fab6bea457e319869713580572551e11b6-5310919-images-thumbs&n=13" alt="preview" class="preview-img" />
+                </div>
+                <div class="avatar-upload">
+                    <label>Выбери новую картинку (GIF, PNG, JPG)</label>
+                    <input type="file" id="adminAvatarFileInput" accept="image/*" />
+                </div>
+                <div class="modal-btns">
+                    <button class="btn-delete-avatar" id="adminDeleteAvatarBtn">🗑 Удалить аватарку (дефолт)</button>
+                    <button class="btn-save-avatar" id="adminSaveAvatarBtn">💾 Сохранить</button>
+                    <button class="btn-close-modal" id="closeAdminAvatarModal">✕ Закрыть</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // =============================================================
+        // 1. ДАННЫЕ ДЕЙСТВИЙ
+        // =============================================================
+        const actions = [
+            { name: 'Проверка рапортов курсантов Академии', points: 10, icon: '📋' },
+            { name: 'Прочтение лекции первому курсу', points: 30, icon: '📖' },
+            { name: 'Прочтение лекции второму курсу', points: 45, icon: '📚' },
+            { name: 'Проведение аттестации', points: 20, icon: '📝' },
+            { name: 'Практическое занятие 1-й курс', points: 45, icon: '🛠️' },
+            { name: 'Практическое занятие 2-й курс', points: 30, icon: '⚙️' },
+            { name: 'Участие в собеседовании', points: 30, icon: '🤝' },
+            { name: 'Проверка электронных заявок', points: 10, icon: '📧' },
+            { name: 'Проверка рапортов ЦППС (Нач. Курса)', points: 50, icon: '📊' },
+            { name: 'Принятие присяги (прапорщик+)', points: 20, icon: '⚔️' },
+            { name: 'Арест', points: 20, icon: '🔗' },
+            { name: 'Штраф', points: 10, icon: '📄' },
+            { name: 'Регистрация Т/С', points: 10, icon: '🚗' },
+            { name: 'Выдача водительского удостоверения', points: 20, icon: '🪪' },
+            { name: 'Эвакуация автомобиля', points: 15, icon: '🚛' },
+            { name: 'Участие в мероприятии организации', points: 75, icon: '🏛️' },
+            { name: 'Участие в глобальном мероприятии', points: 100, icon: '🌍' },
+            { name: 'Участие в поставке', points: 80, icon: '📦' },
+            { name: 'Снятие тонировки', points: 10, icon: '🔍' },
+        ];
+
+        // =============================================================
+        // 2. СОСТОЯНИЕ
+        // =============================================================
+        let currentUser = null;
+        let records = [];
+        let selectedActionIndex = 0;
+        let viewingUserId = null;
+        let allUsers = {};
+        let isAdmin = false;
+        let editingUserId = null;
+        let adminAvatarEditingUserId = null;
+        let currentWeek = '';
+        let weeks = [];
+
+        const DEFAULT_AVATAR =
+            'https://avatars.mds.yandex.net/i?id=d15650fab6bea457e319869713580572551e11b6-5310919-images-thumbs&n=13';
+
+        // =============================================================
+        // 3. ГЕНЕРАЦИЯ СЛУЧАЙНОГО АДМИН-ПАРОЛЯ (только в консоли)
+        // =============================================================
+        function generateAdminPassword() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+            let password = '';
+            for (let i = 0; i < 12; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return password;
+        }
+
+        const ADMIN_CODE = generateAdminPassword();
+        console.log('🔑 АДМИН-ПАРОЛЬ (скопируй и сохрани):', ADMIN_CODE);
+        console.log('⚠️ Этот пароль нужен для входа в админ-панель!');
+
+        // =============================================================
+        // 4. РАБОТА С НЕДЕЛЯМИ
+        // =============================================================
+        function getWeekKey(date) {
+            const d = new Date(date);
+            const day = d.getDay();
+            const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+            const monday = new Date(d.setDate(diff));
+            const sunday = new Date(monday);
+            sunday.setDate(sunday.getDate() + 6);
+
+            const formatDate = (dt) => {
+                const day = String(dt.getDate()).padStart(2, '0');
+                const month = String(dt.getMonth() + 1).padStart(2, '0');
+                return `${day}.${month}`;
+            };
+
+            return `${formatDate(monday)}-${formatDate(sunday)}`;
+        }
+
+        function getCurrentWeekKey() {
+            return getWeekKey(new Date());
+        }
+
+        function getWeekStartDate(weekKey) {
+            const parts = weekKey.split('-');
+            const startParts = parts[0].split('.');
+            const date = new Date();
+            date.setDate(parseInt(startParts[0]));
+            date.setMonth(parseInt(startParts[1]) - 1);
+            if (date.getMonth() !== parseInt(startParts[1]) - 1) {
+                date.setFullYear(date.getFullYear() + 1);
+                date.setDate(parseInt(startParts[0]));
+                date.setMonth(parseInt(startParts[1]) - 1);
+            }
+            return date;
+        }
+
+        function isWeekPast(weekKey) {
+            const now = new Date();
+            now.setHours(0, 0, 0, 0);
+            const weekStart = getWeekStartDate(weekKey);
+            weekStart.setHours(0, 0, 0, 0);
+            return weekStart < now;
+        }
+
+        function isWeekCurrent(weekKey) {
+            return weekKey === getCurrentWeekKey();
+        }
+
+        function isWeekFuture(weekKey) {
+            const now = new Date();
+            now.setHours(0, 0, 0, 0);
+            const weekStart = getWeekStartDate(weekKey);
+            weekStart.setHours(0, 0, 0, 0);
+            return weekStart > now;
+        }
+
+        function getWeekStatus(weekKey) {
+            if (isWeekCurrent(weekKey)) return 'current';
+            if (isWeekPast(weekKey)) return 'past';
+            return 'future';
+        }
+
+        function getWeeksForUser(userId) {
+            const users = getUsers();
+            if (!users[userId] || !users[userId].weeks) return [];
+            return Object.keys(users[userId].weeks).sort();
+        }
+
+        function getWeekData(userId, weekKey) {
+            const users = getUsers();
+            if (!users[userId] || !users[userId].weeks || !users[userId].weeks[weekKey]) {
+                return [];
+            }
+            return users[userId].weeks[weekKey] || [];
+        }
+
+        function saveWeekData(userId, weekKey, records) {
+            const users = getUsers();
+            if (!users[userId]) {
+                users[userId] = { records: [] };
+            }
+            if (!users[userId].weeks) {
+                users[userId].weeks = {};
+            }
+            users[userId].weeks[weekKey] = records;
+            saveUsers(users);
+        }
+
+        function ensureWeekExists(userId, weekKey) {
+            const users = getUsers();
+            if (!users[userId]) {
+                users[userId] = { records: [] };
+            }
+            if (!users[userId].weeks) {
+                users[userId].weeks = {};
+            }
+            if (!users[userId].weeks[weekKey]) {
+                users[userId].weeks[weekKey] = [];
+                saveUsers(users);
+            }
+        }
+
+        function deleteWeek(userId, weekKey) {
+            const users = getUsers();
+            if (!users[userId] || !users[userId].weeks || !users[userId].weeks[weekKey]) {
+                return false;
+            }
+
+            if (!isWeekFuture(weekKey)) {
+                return false;
+            }
+
+            delete users[userId].weeks[weekKey];
+            saveUsers(users);
+            return true;
+        }
+
+        function addNewWeek(userId) {
+            const users = getUsers();
+            if (!users[userId]) {
+                users[userId] = { records: [] };
+            }
+            if (!users[userId].weeks) {
+                users[userId].weeks = {};
+            }
+
+            const existingWeeks = Object.keys(users[userId].weeks).sort();
+            let newWeek;
+            if (existingWeeks.length > 0) {
+                const last = existingWeeks[existingWeeks.length - 1];
+                const parts = last.split('-');
+                const startParts = parts[0].split('.');
+                const startDate = new Date();
+                startDate.setDate(parseInt(startParts[0]));
+                startDate.setMonth(parseInt(startParts[1]) - 1);
+                startDate.setFullYear(new Date().getFullYear());
+
+                startDate.setDate(startDate.getDate() + 7);
+                newWeek = getWeekKey(startDate);
+            } else {
+                newWeek = getCurrentWeekKey();
+            }
+
+            if (users[userId].weeks[newWeek]) {
+                let counter = 1;
+                let testWeek = newWeek;
+                while (users[userId].weeks[testWeek]) {
+                    const parts = testWeek.split('-');
+                    const startParts = parts[0].split('.');
+                    const startDate = new Date();
+                    startDate.setDate(parseInt(startParts[0]));
+                    startDate.setMonth(parseInt(startParts[1]) - 1);
+                    startDate.setFullYear(new Date().getFullYear());
+                    startDate.setDate(startDate.getDate() + 7);
+                    testWeek = getWeekKey(startDate);
+                    counter++;
+                    if (counter > 52) break;
+                }
+                newWeek = testWeek;
+            }
+
+            users[userId].weeks[newWeek] = [];
+            saveUsers(users);
+            return newWeek;
+        }
+
+        // =============================================================
+        // 5. TOAST-УВЕДОМЛЕНИЯ
+        // =============================================================
+        function showToast(title, text, type = 'info', duration = 3500) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+            toast.innerHTML = `
+                <span class="toast-icon">${icons[type] || 'ℹ️'}</span>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-text">${text}</div>
+                </div>
+                <button class="toast-close">✕</button>
+            `;
+            const closeBtn = toast.querySelector('.toast-close');
+            closeBtn.addEventListener('click', () => {
+                toast.classList.add('out');
+                setTimeout(() => toast.remove(), 500);
+            });
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('out');
+                setTimeout(() => toast.remove(), 500);
+            }, duration);
+        }
+
+        // =============================================================
+        // 6. ЗАГРУЗКА (SPLASH)
+        // =============================================================
+        const splashScreen = document.getElementById('splashScreen');
+        const loadPercent = document.getElementById('loadPercent');
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += Math.random() * 5 + 1;
+            if (progress > 100) progress = 100;
+            loadPercent.textContent = Math.floor(progress) + '%';
+            if (progress >= 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    splashScreen.classList.add('hide');
+                    setTimeout(() => {
+                        splashScreen.style.display = 'none';
+                        document.getElementById('authContainer').classList.add('show');
+                    }, 800);
+                }, 300);
+            }
+        }, 130);
+
+        // =============================================================
+        // 7. РАБОТА С ДАННЫМИ
+        // =============================================================
+        function getUsers() {
+            try {
+                const data = localStorage.getItem('rmrp_users_v10');
+                if (data) return JSON.parse(data);
+                return {};
+            } catch { return {}; }
+        }
+
+        function saveUsers(users) {
+            try {
+                localStorage.setItem('rmrp_users_v10', JSON.stringify(users));
+                allUsers = users;
+            } catch {}
+        }
+
+        function getCurrentUser() {
+            try {
+                const data = localStorage.getItem('rmrp_current_user_v10');
+                if (data) return JSON.parse(data);
+                return null;
+            } catch { return null; }
+        }
+
+        function setCurrentUser(user) {
+            if (user) {
+                localStorage.setItem('rmrp_current_user_v10', JSON.stringify(user));
+            } else {
+                localStorage.removeItem('rmrp_current_user_v10');
+            }
+            currentUser = user;
+        }
+
+        function generateUserId() {
+            const users = getUsers();
+            const ids = Object.keys(users).map(Number);
+            const maxId = ids.length > 0 ? Math.max(...ids) : 0;
+            return maxId + 1;
+        }
+
+        function isValidPassport(passport) {
+            return /^\d{3}-\d{3}$/.test(passport);
+        }
+
+        // =============================================================
+        // 8. АВТОРИЗАЦИЯ (ВХОД ПО ПАСПОРТУ)
+        // =============================================================
+        let authTab = 'login';
+
+        document.getElementById('loginTab').addEventListener('click', function() {
+            authTab = 'login';
+            this.classList.add('active');
+            document.getElementById('registerTab').classList.remove('active');
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('authError').style.display = 'none';
+            document.getElementById('authSuccess').style.display = 'none';
+        });
+
+        document.getElementById('registerTab').addEventListener('click', function() {
+            authTab = 'register';
+            this.classList.add('active');
+            document.getElementById('loginTab').classList.remove('active');
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('authError').style.display = 'none';
+            document.getElementById('authSuccess').style.display = 'none';
+        });
+
+        function login() {
+            const passport = document.getElementById('loginPassportInput').value.trim();
+            const password = document.getElementById('loginPasswordInput').value.trim();
+
+            if (!passport || !password) {
+                showAuthError('Заполни все поля');
+                return;
+            }
+
+            if (!isValidPassport(passport)) {
+                showAuthError('Неверный формат паспорта. Используйте ###-### (например, 123-456)');
+                return;
+            }
+
+            const users = getUsers();
+
+            if (Object.keys(users).length === 0) {
+                users[1] = {
+                    id: 1,
+                    name: 'Алексей Смирнов',
+                    passport: '123-456',
+                    password: '1234',
+                    avatar: DEFAULT_AVATAR,
+                    position: 'Инспектор ДПС',
+                    isAdmin: true,
+                    weeks: {},
+                    records: []
+                };
+                saveUsers(users);
+                showToast('✅', 'Тестовый аккаунт создан', 'success');
+            }
+
+            let foundUser = null;
+            let foundId = null;
+            for (const [id, user] of Object.entries(users)) {
+                if (user.passport && user.passport.toLowerCase() === passport.toLowerCase()) {
+                    foundUser = user;
+                    foundId = id;
+                    break;
+                }
+            }
+
+            if (!foundUser) {
+                showAuthError('Пользователь с таким паспортом не найден');
+                return;
+            }
+
+            if (foundUser.password !== password) {
+                showAuthError('Неверный пароль');
+                return;
+            }
+
+            document.getElementById('authError').style.display = 'none';
+            currentUser = foundUser;
+            allUsers = users;
+            viewingUserId = Number(foundId);
+            isAdmin = currentUser.isAdmin || false;
+
+            setCurrentUser(currentUser);
+
+            if (!currentUser.weeks) {
+                const users2 = getUsers();
+                users2[currentUser.id].weeks = {};
+                saveUsers(users2);
+                currentUser = users2[currentUser.id];
+                allUsers = users2;
+            }
+
+            const currentWeekKey = getCurrentWeekKey();
+            if (!currentUser.weeks[currentWeekKey]) {
+                const users2 = getUsers();
+                users2[currentUser.id].weeks[currentWeekKey] = [];
+                saveUsers(users2);
+                currentUser = users2[currentUser.id];
+                allUsers = users2;
+            }
+
+            currentWeek = currentWeekKey;
+            records = currentUser.weeks[currentWeek] || [];
+
+            showToast('👋', `Добро пожаловать, ${currentUser.name}!`, 'success');
+            if (isAdmin) showToast('👑', 'Вы вошли как администратор!', 'success');
+            enterMainInterface();
+        }
+
+        function register() {
+            const name = document.getElementById('regNameInput').value.trim();
+            const passport = document.getElementById('regPassportInput').value.trim();
+            const password = document.getElementById('regPasswordInput').value.trim();
+            const confirm = document.getElementById('regPasswordConfirmInput').value.trim();
+
+            if (!name || !passport || !password || !confirm) {
+                showAuthError('Заполни все поля');
+                return;
+            }
+
+            if (!isValidPassport(passport)) {
+                showAuthError('Неверный формат паспорта. Используйте ###-### (например, 123-456)');
+                return;
+            }
+
+            if (password.length < 3) {
+                showAuthError('Пароль должен быть минимум 3 символа');
+                return;
+            }
+            if (password !== confirm) {
+                showAuthError('Пароли не совпадают');
+                return;
+            }
+
+            const users = getUsers();
+            for (const [id, user] of Object.entries(users)) {
+                if (user.passport && user.passport.toLowerCase() === passport.toLowerCase()) {
+                    showAuthError('Пользователь с таким номером паспорта уже есть');
+                    return;
+                }
+            }
+
+            const newId = generateUserId();
+            const newUser = {
+                id: newId,
+                name: name,
+                passport: passport,
+                password: password,
+                avatar: DEFAULT_AVATAR,
+                position: '',
+                isAdmin: false,
+                weeks: {},
+                records: []
+            };
+
+            users[newId] = newUser;
+            saveUsers(users);
+
+            document.getElementById('authError').style.display = 'none';
+            const successEl = document.getElementById('authSuccess');
+            successEl.textContent = '✅ Аккаунт создан! Теперь войди.';
+            successEl.style.display = 'block';
+            showToast('✅', 'Аккаунт успешно создан!', 'success');
+
+            setTimeout(() => {
+                document.getElementById('loginTab').click();
+                document.getElementById('loginPassportInput').value = passport;
+                document.getElementById('loginPasswordInput').value = password;
+                successEl.style.display = 'none';
+                showToast('🔓', 'Теперь войди в свой аккаунт', 'info');
+            }, 1500);
+        }
+
+        function showAuthError(msg) {
+            const el = document.getElementById('authError');
+            el.textContent = '❌ ' + msg;
+            el.style.display = 'block';
+            document.getElementById('authSuccess').style.display = 'none';
+            showToast('❌', msg, 'error');
+        }
+
+        // =============================================================
+        // 9. ВХОД В ИНТЕРФЕЙС
+        // =============================================================
+        function enterMainInterface() {
+            document.getElementById('authContainer').style.display = 'none';
+            const main = document.getElementById('mainContainer');
+            main.classList.add('show');
+            main.style.display = 'block';
+
+            if (isAdmin) {
+                document.getElementById('adminFlag').classList.add('show');
+                document.getElementById('adminPanel').classList.add('show');
+                document.getElementById('adminToggleBtn').classList.add('active');
+            }
+
+            fillWeekSelector();
+            fillUserFilter();
+            updateUserInfo();
+            renderMenu();
+            renderTable();
+            selectAction(0);
+            renderAdminPanel();
+
+            if (!currentUser.position || !currentUser.name || !currentUser.passport) {
+                setTimeout(() => {
+                    document.getElementById('positionModal').classList.add('active');
+                    document.getElementById('positionNameInput').value = currentUser.name || '';
+                    document.getElementById('positionPassportInput').value = currentUser.passport || '';
+                    document.getElementById('positionInput').value = currentUser.position || '';
+                }, 600);
+                showToast('📌', 'Пожалуйста, укажи свои данные', 'warning', 4000);
+            }
+        }
+
+        // =============================================================
+        // 10. ВЫБОР НЕДЕЛИ
+        // =============================================================
+        function fillWeekSelector() {
+            const select = document.getElementById('weekSelect');
+            const currentId = currentUser ? currentUser.id : '';
+            const users = getUsers();
+
+            if (!users[currentId] || !users[currentId].weeks) {
+                users[currentId] = { weeks: {} };
+                saveUsers(users);
+            }
+
+            const weekKeys = Object.keys(users[currentId].weeks || {}).sort();
+
+            select.innerHTML = '';
+            if (weekKeys.length === 0) {
+                const currentWeekKey = getCurrentWeekKey();
+                users[currentId].weeks[currentWeekKey] = [];
+                saveUsers(users);
+                weekKeys.push(currentWeekKey);
+            }
+
+            for (const week of weekKeys) {
+                const opt = document.createElement('option');
+                opt.value = week;
+                const status = getWeekStatus(week);
+                if (status === 'past') {
+                    opt.className = 'week-past';
+                    opt.textContent = `📅 ${week} (прошедшая)`;
+                } else if (status === 'current') {
+                    opt.className = 'week-current';
+                    opt.textContent = `📅 ${week} (текущая) ⭐`;
+                } else {
+                    opt.className = 'week-future';
+                    opt.textContent = `📅 ${week} (будущая)`;
+                }
+                select.appendChild(opt);
+            }
+
+            if (currentWeek && weekKeys.includes(currentWeek)) {
+                select.value = currentWeek;
+            } else {
+                const currentWeekKey = getCurrentWeekKey();
+                if (weekKeys.includes(currentWeekKey)) {
+                    select.value = currentWeekKey;
+                    currentWeek = currentWeekKey;
+                } else {
+                    select.value = weekKeys[weekKeys.length - 1];
+                    currentWeek = select.value;
+                }
+            }
+
+            const users2 = getUsers();
+            if (users2[currentUser.id] && users2[currentUser.id].weeks) {
+                records = users2[currentUser.id].weeks[currentWeek] || [];
+            } else {
+                records = [];
+            }
+
+            select.removeEventListener('change', onWeekChange);
+            select.addEventListener('change', onWeekChange);
+
+            updateWeekUI();
+            renderTable();
+            updateTotalSum();
+
+            const status = getWeekStatus(currentWeek);
+            const badge = document.getElementById('weekBadge');
+            if (status === 'current') {
+                badge.textContent = `⭐ Текущая неделя (${currentWeek})`;
+            } else if (status === 'past') {
+                badge.textContent = `📅 Прошедшая неделя (${currentWeek})`;
+            } else {
+                badge.textContent = `🔮 Будущая неделя (${currentWeek})`;
+            }
+        }
+
+        function onWeekChange() {
+            const select = document.getElementById('weekSelect');
+            currentWeek = select.value;
+            const users2 = getUsers();
+            if (users2[currentUser.id] && users2[currentUser.id].weeks) {
+                records = users2[currentUser.id].weeks[currentWeek] || [];
+            } else {
+                records = [];
+            }
+            updateWeekUI();
+            renderTable();
+            updateTotalSum();
+
+            const status = getWeekStatus(currentWeek);
+            const badge = document.getElementById('weekBadge');
+            if (status === 'current') {
+                badge.textContent = `⭐ Текущая неделя (${currentWeek})`;
+            } else if (status === 'past') {
+                badge.textContent = `📅 Прошедшая неделя (${currentWeek})`;
+            } else {
+                badge.textContent = `🔮 Будущая неделя (${currentWeek})`;
+            }
+        }
+
+        function updateWeekUI() {
+            const deleteBtn = document.getElementById('deleteWeekBtn');
+            const hint = document.getElementById('deleteHint');
+            const status = getWeekStatus(currentWeek);
+
+            if (status === 'future') {
+                deleteBtn.classList.add('show');
+                hint.classList.add('show');
+                deleteBtn.style.display = 'inline-block';
+                hint.style.display = 'inline';
+            } else {
+                deleteBtn.classList.remove('show');
+                hint.classList.remove('show');
+                deleteBtn.style.display = 'none';
+                hint.style.display = 'none';
+            }
+        }
+
+        // =============================================================
+        // 11. УДАЛЕНИЕ НЕДЕЛИ
+        // =============================================================
+        document.getElementById('deleteWeekBtn').addEventListener('click', function() {
+            if (!currentUser) return;
+
+            const status = getWeekStatus(currentWeek);
+            if (status !== 'future') {
+                showToast('❌', 'Можно удалять только будущие недели!', 'error');
+                return;
+            }
+
+            if (!confirm(`🗑 Удалить неделю ${currentWeek}? Все записи за эту неделю будут потеряны!`)) return;
+
+            const success = deleteWeek(currentUser.id, currentWeek);
+            if (success) {
+                const users = getUsers();
+                currentUser = users[currentUser.id];
+                allUsers = users;
+                setCurrentUser(currentUser);
+
+                const currentWeekKey = getCurrentWeekKey();
+                if (!currentUser.weeks[currentWeekKey]) {
+                    currentUser.weeks[currentWeekKey] = [];
+                    saveUsers(users);
+                }
+                currentWeek = currentWeekKey;
+                records = currentUser.weeks[currentWeek] || [];
+
+                fillWeekSelector();
+                renderTable();
+                updateTotalSum();
+                showToast('🗑', `Неделя ${currentWeek} удалена`, 'warning');
+            } else {
+                showToast('❌', 'Не удалось удалить неделю', 'error');
+            }
+        });
+
+        // =============================================================
+        // 12. СОЗДАНИЕ НОВОЙ НЕДЕЛИ
+        // =============================================================
+        document.getElementById('newWeekBtn').addEventListener('click', function() {
+            if (!currentUser) return;
+
+            const newWeek = addNewWeek(currentUser.id);
+
+            const users = getUsers();
+            currentUser = users[currentUser.id];
+            setCurrentUser(currentUser);
+            allUsers = users;
+
+            currentWeek = newWeek;
+            records = currentUser.weeks[newWeek] || [];
+
+            fillWeekSelector();
+            renderTable();
+            updateTotalSum();
+
+            showToast('✅', `Создана новая неделя: ${newWeek}`, 'success');
+        });
+
+        // =============================================================
+        // 13. АДМИН-ПАНЕЛЬ
+        // =============================================================
+        function renderAdminPanel() {
+            const grid = document.getElementById('adminGrid');
+            const users = getUsers();
+
+            if (!isAdmin) {
+                grid.innerHTML =
+                    `<div style="color:var(--text-muted);text-align:center;padding:20px;grid-column:1/-1;">🔒 Только для администратора</div>`;
+                return;
+            }
+
+            if (Object.keys(users).length === 0) {
+                grid.innerHTML =
+                    `<div style="color:var(--text-muted);text-align:center;padding:20px;grid-column:1/-1;">Нет пользователей</div>`;
+                return;
+            }
+
+            let html = '';
+            for (const [id, user] of Object.entries(users)) {
+                const isOwner = Number(id) === currentUser.id;
+                html += `
+                    <div class="admin-card">
+                        <div class="admin-user-info">
+                            <div class="admin-name">${user.name || 'Без имени'} ${isOwner ? '👑' : ''} ${user.isAdmin ? '⭐' : ''}</div>
+                            <div class="admin-detail">🆔 ${user.passport || '—'} · 📌 ${user.position || '—'}</div>
+                            <div class="admin-detail" style="font-size:11px;color:var(--text-muted2);">ID: ${id} · Недель: ${user.weeks ? Object.keys(user.weeks).length : 0}</div>
+                        </div>
+                        <div class="admin-actions">
+                            <button class="btn-avatar" onclick="openAdminAvatar('${id}')" title="Сменить аватарку">🖼️</button>
+                            <button class="btn-edit" onclick="openEditUser('${id}')" title="Редактировать">✎</button>
+                            ${!isOwner ? `<button class="btn-danger" onclick="deleteUser('${id}')" title="Удалить профиль">🗑</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        // =============================================================
+        // 14. АДМИН-ФУНКЦИИ
+        // =============================================================
+        window.openEditUser = function(userId) {
+            if (!isAdmin) {
+                showToast('❌', 'Только администратор может редактировать пользователей', 'error');
+                return;
+            }
+            const users = getUsers();
+            const user = users[userId];
+            if (!user) {
+                showToast('❌', 'Пользователь не найден', 'error');
+                return;
+            }
+            editingUserId = userId;
+            document.getElementById('editUserTitle').textContent = `✏️ Редактирование: ${user.name || userId}`;
+            document.getElementById('editNameInput').value = user.name || '';
+            document.getElementById('editPassportInput').value = user.passport || '';
+            document.getElementById('editPasswordInput').value = '';
+            document.getElementById('editPositionInput').value = user.position || '';
+            document.getElementById('editUserModal').classList.add('active');
+        };
+
+        window.deleteUser = function(userId) {
+            if (!isAdmin) {
+                showToast('❌', 'Только администратор может удалять пользователей', 'error');
+                return;
+            }
+            if (Number(userId) === currentUser.id) {
+                showToast('❌', 'Нельзя удалить самого себя!', 'error');
+                return;
+            }
+            if (!confirm('🗑 Удалить пользователя навсегда? Все его записи будут потеряны!')) return;
+
+            const users = getUsers();
+            if (!users[userId]) {
+                showToast('❌', 'Пользователь не найден', 'error');
+                return;
+            }
+            const name = users[userId].name || userId;
+            delete users[userId];
+            saveUsers(users);
+            renderAdminPanel();
+            fillUserFilter();
+            updateViewingState();
+            renderTable();
+            showToast('🗑', `Пользователь ${name} удалён`, 'warning');
+        };
+
+        // =============================================================
+        // 15. АДМИН-СМЕНА АВАТАРКИ
+        // =============================================================
+        let adminAvatarFile = null;
+
+        window.openAdminAvatar = function(userId) {
+            if (!isAdmin) {
+                showToast('❌', 'Только администратор может менять аватарки', 'error');
+                return;
+            }
+            const users = getUsers();
+            const user = users[userId];
+            if (!user) {
+                showToast('❌', 'Пользователь не найден', 'error');
+                return;
+            }
+            adminAvatarEditingUserId = userId;
+            document.getElementById('adminAvatarTitle').textContent = `📁 Смена аватарки: ${user.name || userId}`;
+            const preview = document.getElementById('adminPreviewAvatarImg');
+            if (user.avatarData) {
+                preview.src = user.avatarData;
+            } else if (user.avatar && user.avatar.startsWith('http')) {
+                preview.src = user.avatar;
+            } else {
+                preview.src = DEFAULT_AVATAR;
+            }
+            adminAvatarFile = null;
+            document.getElementById('adminAvatarFileInput').value = '';
+            document.getElementById('adminAvatarModal').classList.add('active');
+        };
+
+        document.getElementById('adminAvatarFileInput').addEventListener('change', function(e) {
+            const file = this.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                adminAvatarFile = event.target.result;
+                document.getElementById('adminPreviewAvatarImg').src = adminAvatarFile;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('adminSaveAvatarBtn').addEventListener('click', function() {
+            if (!isAdmin || !adminAvatarEditingUserId) return;
+            const users = getUsers();
+            if (!users[adminAvatarEditingUserId]) {
+                showToast('❌', 'Пользователь не найден', 'error');
+                return;
+            }
+            if (adminAvatarFile) {
+                users[adminAvatarEditingUserId].avatarData = adminAvatarFile;
+                users[adminAvatarEditingUserId].avatar = '';
+            } else {
+                showToast('❌', 'Выбери картинку или нажми "Удалить" для сброса', 'error');
+                return;
+            }
+            saveUsers(users);
+            if (Number(adminAvatarEditingUserId) === currentUser.id) {
+                currentUser = users[adminAvatarEditingUserId];
+                setCurrentUser(currentUser);
+            }
+            document.getElementById('adminAvatarModal').classList.remove('active');
+            renderAdminPanel();
+            fillUserFilter();
+            updateViewingState();
+            updateUserInfo();
+            showToast('✅', 'Аватарка обновлена!', 'success');
+        });
+
+        document.getElementById('adminDeleteAvatarBtn').addEventListener('click', function() {
+            if (!isAdmin || !adminAvatarEditingUserId) return;
+            if (!confirm('🗑 Удалить аватарку и установить дефолтную?')) return;
+            const users = getUsers();
+            if (!users[adminAvatarEditingUserId]) {
+                showToast('❌', 'Пользователь не найден', 'error');
+                return;
+            }
+            users[adminAvatarEditingUserId].avatarData = null;
+            users[adminAvatarEditingUserId].avatar = DEFAULT_AVATAR;
+            saveUsers(users);
+            if (Number(adminAvatarEditingUserId) === currentUser.id) {
+                currentUser = users[adminAvatarEditingUserId];
+                setCurrentUser(currentUser);
+            }
+            document.getElementById('adminAvatarModal').classList.remove('active');
+            renderAdminPanel();
+            fillUserFilter();
+            updateViewingState();
+            updateUserInfo();
+            showToast('🗑', 'Аватарка удалена, установлена дефолтная', 'warning');
+        });
+
+        document.getElementById('closeAdminAvatarModal').addEventListener('click', function() {
+            document.getElementById('adminAvatarModal').classList.remove('active');
+        });
+
+        document.getElementById('adminAvatarModal').addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('active');
+        });
+
+        // =============================================================
+        // 16. СОХРАНЕНИЕ РЕДАКТИРОВАНИЯ ПОЛЬЗОВАТЕЛЯ
+        // =============================================================
+        document.getElementById('saveEditUserBtn').addEventListener('click', function() {
+            if (!isAdmin || !editingUserId) return;
+            const name = document.getElementById('editNameInput').value.trim();
+            const passport = document.getElementById('editPassportInput').value.trim();
+            const password = document.getElementById('editPasswordInput').value.trim();
+            const position = document.getElementById('editPositionInput').value.trim();
+
+            if (!name || !passport) {
+                showToast('❌', 'Имя и паспорт обязательны', 'error');
+                return;
+            }
+
+            if (!isValidPassport(passport)) {
+                showToast('❌', 'Неверный формат паспорта. Используйте ###-###', 'error');
+                return;
+            }
+
+            const users = getUsers();
+            if (!users[editingUserId]) {
+                showToast('❌', 'Пользователь не найден', 'error');
+                return;
+            }
+            users[editingUserId].name = name;
+            users[editingUserId].passport = passport;
+            if (password) users[editingUserId].password = password;
+            users[editingUserId].position = position || 'Должность не указана';
+            saveUsers(users);
+
+            if (Number(editingUserId) === currentUser.id) {
+                currentUser = users[editingUserId];
+                setCurrentUser(currentUser);
+                updateUserInfo();
+            }
+            document.getElementById('editUserModal').classList.remove('active');
+            renderAdminPanel();
+            fillUserFilter();
+            updateViewingState();
+            renderTable();
+            showToast('✅', 'Пользователь обновлён!', 'success');
+        });
+
+        document.getElementById('closeEditUserModal').addEventListener('click', function() {
+            document.getElementById('editUserModal').classList.remove('active');
+        });
+
+        document.getElementById('editUserModal').addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('active');
+        });
+
+        // =============================================================
+        // 17. АДМИН-ТОГГЛ
+        // =============================================================
+        document.getElementById('adminToggleBtn').addEventListener('click', function() {
+            if (!isAdmin) {
+                const code = prompt('Введите админ-пароль:');
+                if (code === ADMIN_CODE) {
+                    isAdmin = true;
+                    currentUser.isAdmin = true;
+                    const users = getUsers();
+                    users[currentUser.id].isAdmin = true;
+                    saveUsers(users);
+                    document.getElementById('adminFlag').classList.add('show');
+                    document.getElementById('adminPanel').classList.add('show');
+                    this.classList.add('active');
+                    renderAdminPanel();
+                    showToast('👑', 'Админ-режим активирован!', 'success');
+                } else if (code !== null) {
+                    showToast('❌', 'Неверный админ-пароль', 'error');
+                }
+                return;
+            }
+
+            isAdmin = false;
+            currentUser.isAdmin = false;
+            const users = getUsers();
+            users[currentUser.id].isAdmin = false;
+            saveUsers(users);
+            document.getElementById('adminFlag').classList.remove('show');
+            document.getElementById('adminPanel').classList.remove('show');
+            this.classList.remove('active');
+            showToast('👋', 'Админ-режим отключён', 'info');
+        });
+
+        // =============================================================
+        // 18. ФИЛЬТР ПОЛЬЗОВАТЕЛЕЙ
+        // =============================================================
+        const userFilterSelect = document.getElementById('userFilterSelect');
+
+        function fillUserFilter() {
+            const currentId = currentUser ? currentUser.id : '';
+            const users = getUsers();
+            allUsers = users;
+
+            userFilterSelect.innerHTML = '';
+            const ids = Object.keys(users);
+
+            if (ids.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = 'Нет пользователей';
+                userFilterSelect.appendChild(opt);
+                return;
+            }
+
+            ids.sort((a, b) => {
+                if (Number(a) === currentId) return -1;
+                if (Number(b) === currentId) return 1;
+                const nameA = users[a].name || a;
+                const nameB = users[b].name || b;
+                return nameA.localeCompare(nameB);
+            });
+
+            for (const id of ids) {
+                const opt = document.createElement('option');
+                opt.value = id;
+                const user = users[id];
+                const name = user.name || id;
+                opt.textContent = `👤 ${name}`;
+                if (Number(id) === currentId) opt.textContent += ' (вы)';
+                if (user.isAdmin) opt.textContent += ' ⭐';
+                userFilterSelect.appendChild(opt);
+            }
+
+            if (currentId && ids.includes(String(currentId))) {
+                userFilterSelect.value = String(currentId);
+                viewingUserId = currentId;
+            } else {
+                viewingUserId = Number(userFilterSelect.value) || currentId;
+            }
+
+            userFilterSelect.removeEventListener('change', onFilterChange);
+            userFilterSelect.addEventListener('change', onFilterChange);
+            updateViewingState();
+        }
+
+        function onFilterChange() {
+            viewingUserId = Number(this.value);
+            updateViewingState();
+            renderTable();
+            updateUserInfo();
+        }
+
+        function updateViewingState() {
+            const isOwner = viewingUserId === currentUser.id;
+            const form = document.getElementById('addForm');
+            const clearBtn = document.getElementById('clearBtn');
+            const ownerBadge = document.getElementById('ownerBadge');
+            const viewBadge = document.getElementById('viewModeBadge');
+
+            if (isOwner) {
+                form.classList.remove('disabled');
+                clearBtn.classList.remove('hidden');
+                ownerBadge.classList.add('show');
+                viewBadge.style.display = 'none';
+                document.getElementById('addBtn').disabled = false;
+                document.querySelectorAll('.menu-card').forEach(c => c.classList.remove('disabled'));
+            } else {
+                form.classList.add('disabled');
+                clearBtn.classList.add('hidden');
+                ownerBadge.classList.remove('show');
+                viewBadge.style.display = 'inline';
+                document.getElementById('addBtn').disabled = true;
+                document.querySelectorAll('.menu-card').forEach(c => c.classList.add('disabled'));
+            }
+
+            const user = allUsers[viewingUserId];
+            if (user) {
+                const displayName = user.name || `Сотрудник ${user.id}`;
+                document.getElementById('userNameDisplay').textContent = displayName;
+                document.getElementById('userPassportDisplay').textContent = user.passport || '—';
+                const pos = user.position || 'Должность не указана';
+                document.getElementById('userPositionDisplay').textContent = `📌 ${pos}`;
+                document.getElementById('userPositionDisplay').style.color = isOwner ? 'var(--gold)' : 'var(--accent)';
+                updateAvatarDisplay(user);
+            }
+
+            updateTotalSum();
+        }
+
+        // =============================================================
+        // 19. ИТОГОВАЯ СУММА
+        // =============================================================
+        function updateTotalSum() {
+            let recordsToShow = [];
+
+            if (viewingUserId === currentUser.id) {
+                recordsToShow = records || [];
+            } else {
+                const user = allUsers[viewingUserId];
+                if (user && user.weeks && user.weeks[currentWeek]) {
+                    recordsToShow = user.weeks[currentWeek];
+                } else {
+                    recordsToShow = [];
+                }
+            }
+
+            let total = 0;
+            for (const rec of recordsToShow) {
+                total += rec.total || 0;
+            }
+            document.getElementById('totalSumMain').textContent = total;
+        }
+
+        // =============================================================
+        // 20. АВАТАРКА
+        // =============================================================
+        function updateAvatarDisplay(user) {
+            const avatarDisplay = document.getElementById('avatarDisplay');
+            const oldImg = avatarDisplay.querySelector('img');
+            if (oldImg) oldImg.remove();
+
+            const img = document.createElement('img');
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.objectFit = 'cover';
+
+            if (user.avatarData) {
+                img.src = user.avatarData;
+                img.onerror = function() { this.src = DEFAULT_AVATAR; };
+            } else if (user.avatar && user.avatar.startsWith('http')) {
+                img.src = user.avatar;
+                img.onerror = function() { this.src = DEFAULT_AVATAR; };
+            } else {
+                img.src = DEFAULT_AVATAR;
+            }
+            avatarDisplay.appendChild(img);
+        }
+
+        function updateUserInfo() {
+            const user = allUsers[viewingUserId] || currentUser;
+            if (user) {
+                const isOwner = viewingUserId === currentUser.id;
+                const displayName = user.name || `Сотрудник ${user.id}`;
+                document.getElementById('userNameDisplay').textContent = displayName;
+                document.getElementById('userPassportDisplay').textContent = user.passport || '—';
+                const pos = user.position || 'Должность не указана';
+                document.getElementById('userPositionDisplay').textContent = `📌 ${pos}`;
+                document.getElementById('userPositionDisplay').style.color = isOwner ? 'var(--gold)' : 'var(--accent)';
+                updateAvatarDisplay(user);
+            }
+        }
+
+        // =============================================================
+        // 21. МОДАЛКА АВАТАРКИ (для пользователя)
+        // =============================================================
+        const avatarModal = document.getElementById('avatarModal');
+        let selectedAvatarFile = null;
+
+        document.getElementById('avatarWrap').addEventListener('click', function() {
+            if (viewingUserId !== currentUser.id) {
+                showToast('❌', 'Ты можешь менять аватарку только у себя!', 'error');
+                return;
+            }
+            const user = allUsers[currentUser.id];
+            if (!user) return;
+
+            selectedAvatarFile = null;
+            const preview = document.getElementById('previewAvatarImg');
+            if (user.avatarData) {
+                preview.src = user.avatarData;
+            } else if (user.avatar && user.avatar.startsWith('http')) {
+                preview.src = user.avatar;
+            } else {
+                preview.src = DEFAULT_AVATAR;
+            }
+            document.getElementById('avatarFileInput').value = '';
+            avatarModal.classList.add('active');
+            showToast('✎', 'Выбери новую аватарку', 'info', 2000);
+        });
+
+        document.getElementById('avatarFileInput').addEventListener('change', function(e) {
+            const file = this.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                selectedAvatarFile = event.target.result;
+                document.getElementById('previewAvatarImg').src = selectedAvatarFile;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('saveAvatarBtn').addEventListener('click', function() {
+            if (!currentUser) return;
+            const users = getUsers();
+            if (!users[currentUser.id]) return;
+
+            if (selectedAvatarFile) {
+                users[currentUser.id].avatarData = selectedAvatarFile;
+                users[currentUser.id].avatar = '';
+            }
+            saveUsers(users);
+            currentUser = users[currentUser.id];
+            setCurrentUser(currentUser);
+            allUsers = users;
+            updateViewingState();
+            avatarModal.classList.remove('active');
+            showToast('✅', 'Аватарка обновлена!', 'success');
+        });
+
+        document.getElementById('closeAvatarModal').addEventListener('click', function() {
+            avatarModal.classList.remove('active');
+        });
+
+        avatarModal.addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('active');
+        });
+
+        // =============================================================
+        // 22. МОДАЛКА ДАННЫХ (для пользователя)
+        // =============================================================
+        const positionModal = document.getElementById('positionModal');
+
+        document.getElementById('savePositionBtn').addEventListener('click', function() {
+            const name = document.getElementById('positionNameInput').value.trim();
+            const passport = document.getElementById('positionPassportInput').value.trim();
+
+            if (!name || !passport) {
+                showToast('❌', 'Пожалуйста, укажи имя и паспорт', 'error');
+                return;
+            }
+
+            if (!isValidPassport(passport)) {
+                showToast('❌', 'Неверный формат паспорта. Используйте ###-###', 'error');
+                return;
+            }
+
+            const users = getUsers();
+            if (users[currentUser.id]) {
+                users[currentUser.id].name = name;
+                users[currentUser.id].passport = passport;
+                saveUsers(users);
+                currentUser = users[currentUser.id];
+                setCurrentUser(currentUser);
+                allUsers = users;
+                updateViewingState();
+                fillUserFilter();
+                showToast('✅', 'Данные обновлены!', 'success');
+            }
+            positionModal.classList.remove('active');
+        });
+
+        document.getElementById('closePositionBtn').addEventListener('click', function() {
+            if (!currentUser.name || !currentUser.passport) {
+                showToast('⚠️', 'Ты не указал имя или паспорт. Это важно!', 'warning', 3000);
+                return;
+            }
+            positionModal.classList.remove('active');
+        });
+
+        positionModal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                if (!currentUser.name || !currentUser.passport) {
+                    showToast('⚠️', 'Ты не указал имя или паспорт. Это важно!', 'warning', 3000);
+                    return;
+                }
+                this.classList.remove('active');
+            }
+        });
+
+        // =============================================================
+        // 23. МЕНЮ-КАРТОЧКИ
+        // =============================================================
+        const menuGrid = document.getElementById('menuGrid');
+
+        function renderMenu() {
+            menuGrid.innerHTML = '';
+            actions.forEach((act, index) => {
+                const card = document.createElement('div');
+                card.className = 'menu-card';
+                card.dataset.index = index;
+
+                card.innerHTML = `
+                    <span class="card-icon">${act.icon}</span>
+                    <div class="card-name">${act.name}</div>
+                    <span class="card-points">${act.points} баллов</span>
+                    <span class="card-badge">✦</span>
+                    <span class="card-check">✓</span>
+                `;
+
+                card.addEventListener('click', () => {
+                    if (viewingUserId !== currentUser.id) {
+                        showToast('❌', 'Ты не можешь выбирать действия в чужой таблице!', 'error');
+                        return;
+                    }
+                    selectAction(index);
+                });
+
+                menuGrid.appendChild(card);
+            });
+
+            if (viewingUserId !== currentUser.id) {
+                document.querySelectorAll('.menu-card').forEach(c => c.classList.add('disabled'));
+            }
+        }
+
+        function selectAction(index) {
+            selectedActionIndex = index;
+            const action = actions[index];
+
+            document.querySelectorAll('.menu-card').forEach((el, i) => {
+                el.classList.toggle('selected', i === index);
+            });
+
+            document.getElementById('selectedName').textContent = action.name;
+            document.getElementById('selectedPoints').textContent = action.points;
+        }
+
+        // =============================================================
+        // 24. ТАБЛИЦА
+        // =============================================================
+        const tbody = document.getElementById('tableBody');
+
+        function renderTable() {
+            let viewedRecords = [];
+
+            if (viewingUserId === currentUser.id) {
+                viewedRecords = records || [];
+            } else {
+                const user = allUsers[viewingUserId];
+                if (user && user.weeks && user.weeks[currentWeek]) {
+                    viewedRecords = user.weeks[currentWeek];
+                } else {
+                    viewedRecords = [];
+                }
+            }
+
+            const isOwner = viewingUserId === currentUser.id;
+
+            if (viewedRecords.length === 0) {
+                tbody.innerHTML = `<tr class="empty-row"><td colspan="5">Нет записей</td></tr>`;
+                updateTotalSum();
+                return;
+            }
+
+            let html = '';
+            const reversed = [...viewedRecords].reverse();
+
+            for (const rec of reversed) {
+                const action = actions[rec.actionIndex];
+                const actionName = action ? action.name : '❌ Неизвестно';
+                const price = rec.price || 0;
+                const count = rec.count || 1;
+                const total = rec.total || (price * count);
+
+                const linkDisplay = rec.link || '—';
+                const isLink = linkDisplay && linkDisplay !== '—' && (linkDisplay.includes('http') || linkDisplay.includes(
+                    '/'));
+
+                let badgeClass = 'badge-blue';
+                if (total >= 80) badgeClass = 'badge-gold';
+                else if (total >= 30) badgeClass = 'badge-green';
+
+                const deleteClass = isOwner ? '' : 'hidden';
+
+                let linkHtml = '';
+                if (isLink) {
+                    const fullLink = linkDisplay.startsWith('http') ? linkDisplay :
+                        `https://discord.com/channels/${linkDisplay}`;
+                    linkHtml =
+                        `<span class="link-preview" onclick="window.open('${fullLink}', '_blank')" title="Открыть ссылку">
+                            <span class="link-icon">🔗</span>
+                            <span class="link-text">Кликабельно</span>
+                        </span>`;
+                } else {
+                    linkHtml = `<span style="color:var(--text-muted2);font-size:12px;">${linkDisplay}</span>`;
+                }
+
+                html += `
+                    <tr data-id="${rec.id}">
+                        <td><strong>${actionName}</strong></td>
+                        <td>${linkHtml}</td>
+                        <td>${price} × ${count}</td>
+                        <td><span class="badge ${badgeClass}">${total}</span></td>
+                        <td><button class="btn-delete ${deleteClass}" data-id="${rec.id}" title="Удалить">✕</button></td>
+                    </tr>
+                `;
+            }
+
+            tbody.innerHTML = html;
+            updateTotalSum();
+
+            if (isOwner) {
+                document.querySelectorAll('.btn-delete:not(.hidden)').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = parseFloat(this.dataset.id);
+                        deleteRecord(id);
+                    });
+                });
+            }
+        }
+
+        // =============================================================
+        // 25. ДОБАВЛЕНИЕ
+        // =============================================================
+        function addRecord() {
+            if (viewingUserId !== currentUser.id) {
+                showToast('❌', 'Ты не можешь редактировать чужие таблицы!', 'error');
+                return;
+            }
+
+            const idx = selectedActionIndex;
+            const action = actions[idx];
+            if (!action) {
+                showToast('❌', 'Выбери действие из меню', 'error');
+                return;
+            }
+
+            const link = document.getElementById('linkInput').value.trim() || '—';
+            let count = parseInt(document.getElementById('countInput').value);
+            if (isNaN(count) || count < 1) {
+                showToast('❌', 'Количество должно быть больше 0', 'error');
+                return;
+            }
+
+            const price = action.points;
+            const total = price * count;
+
+            const newRecord = {
+                id: Date.now() + Math.random() * 1000,
+                actionIndex: idx,
+                price: price,
+                count: count,
+                total: total,
+                link: link,
+                timestamp: Date.now(),
+            };
+
+            const users = getUsers();
+            if (!users[currentUser.id]) return;
+            if (!users[currentUser.id].weeks) {
+                users[currentUser.id].weeks = {};
+            }
+            if (!users[currentUser.id].weeks[currentWeek]) {
+                users[currentUser.id].weeks[currentWeek] = [];
+            }
+
+            users[currentUser.id].weeks[currentWeek].push(newRecord);
+            saveUsers(users);
+            allUsers = users;
+            currentUser = users[currentUser.id];
+
+            records = currentUser.weeks[currentWeek] || [];
+            renderTable();
+
+            document.getElementById('linkInput').value = '';
+            document.getElementById('countInput').value = '1';
+
+            const btn = document.getElementById('addBtn');
+            btn.textContent = '✅ Готово!';
+            btn.style.background = '#4a9a5a';
+            showToast('✅', `${action.name} добавлено! +${total} баллов (неделя ${currentWeek})`, 'success');
+            setTimeout(() => {
+                btn.textContent = '➕ Добавить';
+                btn.style.background = '';
+            }, 700);
+        }
+
+        // =============================================================
+        // 26. УДАЛЕНИЕ
+        // =============================================================
+        function deleteRecord(id) {
+            if (viewingUserId !== currentUser.id) {
+                showToast('❌', 'Ты не можешь удалять чужие записи!', 'error');
+                return;
+            }
+
+            if (!confirm('🗑 Удалить эту запись?')) return;
+
+            const users = getUsers();
+            if (!users[currentUser.id] || !users[currentUser.id].weeks || !users[currentUser.id].weeks[currentWeek]) return;
+
+            const deleted = users[currentUser.id].weeks[currentWeek].find(r => r.id === id);
+            users[currentUser.id].weeks[currentWeek] = users[currentUser.id].weeks[currentWeek].filter(rec => rec.id !== id);
+            saveUsers(users);
+            allUsers = users;
+            currentUser = users[currentUser.id];
+            records = currentUser.weeks[currentWeek] || [];
+            renderTable();
+            if (deleted) {
+                showToast('🗑', 'Запись удалена', 'warning');
+            }
+        }
+
+        // =============================================================
+        // 27. ОЧИСТКА
+        // =============================================================
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            if (viewingUserId !== currentUser.id) {
+                showToast('❌', 'Ты не можешь очищать чужие таблицы!', 'error');
+                return;
+            }
+
+            const users = getUsers();
+            if (!users[currentUser.id] || !users[currentUser.id].weeks || !users[currentUser.id].weeks[currentWeek] ||
+                users[currentUser.id].weeks[currentWeek].length === 0) return;
+            if (!confirm('🗑 Удалить все записи за эту неделю?')) return;
+
+            users[currentUser.id].weeks[currentWeek] = [];
+            saveUsers(users);
+            allUsers = users;
+            currentUser = users[currentUser.id];
+            records = [];
+            renderTable();
+            showToast('🗑', `Все записи за неделю ${currentWeek} удалены`, 'warning');
+        });
+
+        // =============================================================
+        // 28. ЭКСПОРТ CSV
+        // =============================================================
+        document.getElementById('exportBtn').addEventListener('click', function() {
+            let recordsToExport = [];
+
+            if (viewingUserId === currentUser.id) {
+                recordsToExport = records || [];
+            } else {
+                const user = allUsers[viewingUserId];
+                if (user && user.weeks && user.weeks[currentWeek]) {
+                    recordsToExport = user.weeks[currentWeek];
+                } else {
+                    recordsToExport = [];
+                }
+            }
+
+            if (recordsToExport.length === 0) {
+                showToast('❌', 'Нет записей для экспорта', 'error');
+                return;
+            }
+
+            const user = allUsers[viewingUserId];
+            const userName = user ? user.name : viewingUserId;
+
+            let csv = `Отчет за неделю ${currentWeek}\n`;
+            csv += 'Действие;Ссылка;Балл;Итоговый балл\n';
+            for (const rec of recordsToExport) {
+                const action = actions[rec.actionIndex];
+                const name = action ? action.name : 'Неизвестно';
+                csv += `${name};${rec.link};${rec.price} × ${rec.count};${rec.total}\n`;
+            }
+
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download =
+                `ЦППС_отчет_${userName}_${currentWeek}_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+            showToast('📥', 'CSV файл скачан!', 'success');
+        });
+
+        // =============================================================
+        // 29. ТЕМА
+        // =============================================================
+        let currentTheme = localStorage.getItem('rmrp_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        document.getElementById('themeBtn').textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+
+        document.getElementById('themeBtn').addEventListener('click', function() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            localStorage.setItem('rmrp_theme', currentTheme);
+            this.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+            showToast('🎨', `Тема переключена на ${currentTheme === 'dark' ? 'тёмную' : 'светлую'}`, 'info', 1500);
+        });
+
+        // =============================================================
+        // 30. ВЫХОД
+        // =============================================================
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            setCurrentUser(null);
+            currentUser = null;
+            records = [];
+            allUsers = {};
+            isAdmin = false;
+            currentWeek = '';
+            document.getElementById('mainContainer').style.display = 'none';
+            document.getElementById('mainContainer').classList.remove('show');
+            document.getElementById('authContainer').style.display = 'block';
+            document.getElementById('authContainer').classList.add('show');
+            document.getElementById('loginPassportInput').value = '';
+            document.getElementById('loginPasswordInput').value = '';
+            document.getElementById('adminFlag').classList.remove('show');
+            document.getElementById('adminPanel').classList.remove('show');
+            document.getElementById('adminToggleBtn').classList.remove('active');
+            showToast('👋', 'До свидания!', 'info');
+        });
+
+        // =============================================================
+        // 31. КНОПКИ И СОБЫТИЯ
+        // =============================================================
+        document.getElementById('loginBtn').addEventListener('click', login);
+        document.getElementById('registerBtn').addEventListener('click', register);
+        document.getElementById('addBtn').addEventListener('click', addRecord);
+
+        document.getElementById('linkInput').addEventListener('keydown', e => { if (e.key === 'Enter') addRecord(); });
+        document.getElementById('countInput').addEventListener('keydown', e => { if (e.key === 'Enter') addRecord(); });
+        document.getElementById('loginPassportInput').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+        document.getElementById('loginPasswordInput').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+        document.getElementById('regNameInput').addEventListener('keydown', e => { if (e.key === 'Enter') register(); });
+        document.getElementById('regPassportInput').addEventListener('keydown', e => { if (e.key === 'Enter') register(); });
+        document.getElementById('regPasswordInput').addEventListener('keydown', e => { if (e.key === 'Enter') register(); });
+        document.getElementById('regPasswordConfirmInput').addEventListener('keydown', e => { if (e.key === 'Enter')
+                register(); });
+
+        // =============================================================
+        // 32. ЗАГРУЗКА СОХРАНЁННЫХ ДАННЫХ
+        // =============================================================
+        const savedUser = getCurrentUser();
+        if (savedUser) {
+            const users = getUsers();
+
+            if (Object.keys(users).length === 0) {
+                users[1] = {
+                    id: 1,
+                    name: 'Алексей Смирнов',
+                    passport: '123-456',
+                    password: '1234',
+                    avatar: DEFAULT_AVATAR,
+                    position: 'Инспектор ДПС',
+                    isAdmin: true,
+                    weeks: {},
+                    records: []
+                };
+                saveUsers(users);
+            }
+
+            if (users[savedUser.id]) {
+                currentUser = users[savedUser.id];
+                allUsers = users;
+                viewingUserId = currentUser.id;
+                isAdmin = currentUser.isAdmin || false;
+
+                if (!currentUser.weeks) {
+                    const users2 = getUsers();
+                    users2[currentUser.id].weeks = {};
+                    saveUsers(users2);
+                    currentUser = users2[currentUser.id];
+                    allUsers = users2;
+                }
+
+                const currentWeekKey = getCurrentWeekKey();
+                if (!currentUser.weeks[currentWeekKey]) {
+                    const users2 = getUsers();
+                    users2[currentUser.id].weeks[currentWeekKey] = [];
+                    saveUsers(users2);
+                    currentUser = users2[currentUser.id];
+                    allUsers = users2;
+                }
+
+                currentWeek = currentWeekKey;
+                records = currentUser.weeks[currentWeek] || [];
+
+                setTimeout(() => {
+                    document.getElementById('authContainer').style.display = 'none';
+                    const main = document.getElementById('mainContainer');
+                    main.classList.add('show');
+                    main.style.display = 'block';
+
+                    if (isAdmin) {
+                        document.getElementById('adminFlag').classList.add('show');
+                        document.getElementById('adminPanel').classList.add('show');
+                        document.getElementById('adminToggleBtn').classList.add('active');
+                    }
+
+                    fillWeekSelector();
+                    fillUserFilter();
+                    updateUserInfo();
+                    renderMenu();
+                    renderTable();
+                    selectAction(0);
+                    renderAdminPanel();
+
+                    if (!currentUser.position || !currentUser.name || !currentUser.passport) {
+                        setTimeout(() => {
+                            positionModal.classList.add('active');
+                            document.getElementById('positionNameInput').value = currentUser.name || '';
+                            document.getElementById('positionPassportInput').value = currentUser.passport || '';
+                            document.getElementById('positionInput').value = currentUser.position || '';
+                        }, 500);
+                    }
+
+                    showToast('👋', `Добро пожаловать, ${currentUser.name || 'Сотрудник'}!`, 'success', 3000);
+                    if (isAdmin) {
+                        showToast('👑', 'Вы вошли как администратор!', 'success', 3000);
+                    }
+                }, 5200);
+            } else {
+                setCurrentUser(null);
+            }
+        } else {
+            const users = getUsers();
+            if (Object.keys(users).length === 0) {
+                users[1] = {
+                    id: 1,
+                    name: 'Алексей Смирнов',
+                    passport: '123-456',
+                    password: '1234',
+                    avatar: DEFAULT_AVATAR,
+                    position: 'Инспектор ДПС',
+                    isAdmin: true,
+                    weeks: {},
+                    records: []
+                };
+                saveUsers(users);
+            }
+        }
+
+        console.log('✅ ЦППС Еженедельный отчет загружен');
+        console.log('👤 Тестовый аккаунт: паспорт 123-456 / пароль 1234');
+        console.log('🔑 Админ-пароль:', ADMIN_CODE);
+    </script>
+</body>
+</html>
