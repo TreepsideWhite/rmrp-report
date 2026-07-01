@@ -1,0 +1,14 @@
+{
+  "users": {
+    "1": {
+      "id": 1,
+      "name": "Алексей Смирнов",
+      "passport": "123-456",
+      "password": "1234",
+      "avatar": "https://avatars.mds.yandex.net/i?id=d15650fab6bea457e319869713580572551e11b6-5310919-images-thumbs&n=13",
+      "position": "Инспектор ДПС",
+      "isAdmin": true,
+      "weeks": {}
+    }
+  }
+}
